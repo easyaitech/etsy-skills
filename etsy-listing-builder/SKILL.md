@@ -14,7 +14,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 完成结果：一份独立、可离线打开的 HTML，按 Etsy 后台相关字段顺序给出英文成稿、必要选择项和逐图 ALT。中文沟通和操作说明放在复制内容之外。交付填写稿；已确认且授权写入的字段另按项目接入协议委托 listing-catalog 同步内部目录，不阻塞文件交付。不自动发布或改写线上商品。
 
-完整 Listing 收尾时，按[店主的三项成品交付要求](../shared/etsy-professional-workflow.md#fublessings-完整-listing-交付)一并交付详细填写稿、清理过 AI 元数据的最终图库、处理后的视频。
+完整 Listing 收尾时，按[店主的三项成品交付要求](../shared/etsy-professional-workflow.md#fublessings-完整-listing-交付)一并交付详细填写稿、清理过 AI 元数据的最终图库、按该协议的素材优先顺序制作的商品视频。
 
 ## 默认范围
 
