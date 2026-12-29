@@ -178,6 +178,38 @@ class HandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "included_items_verified"):
             self.check()
 
+    def test_v2_handoff_allows_explicit_empty_optional_lists(self):
+        for key in ("not_included_or_unverified", "option_examples_verified"):
+            with self.subTest(key=key):
+                self.data["handoff_v2"][key] = []
+                self.check()
+                self.data["handoff_v2"][key] = ["Gift envelope"] if key == "not_included_or_unverified" else ["Single brooch only"]
+        self.data["handoff_v2"]["not_included_or_unverified"] = []
+        self.data["handoff_v2"]["option_examples_verified"] = []
+        self.check()
+
+    def test_v2_handoff_optional_lists_still_require_valid_list_values(self):
+        for key in ("not_included_or_unverified", "option_examples_verified"):
+            original = list(self.data["handoff_v2"][key])
+            for new in (None, "", ["", "Gift envelope"]):
+                with self.subTest(key=key, new=new):
+                    self.data["handoff_v2"][key] = new
+                    with self.assertRaisesRegex(ValueError, key):
+                        self.check()
+            del self.data["handoff_v2"][key]
+            with self.assertRaisesRegex(ValueError, key):
+                self.check()
+            self.data["handoff_v2"][key] = original
+
+    def test_v2_handoff_other_required_collections_stay_non_empty(self):
+        for key in ("cultural_evidence", "gift_relationships", "display_after_gifting", "included_items_verified"):
+            original = list(self.data["handoff_v2"][key])
+            with self.subTest(key=key):
+                self.data["handoff_v2"][key] = []
+                with self.assertRaisesRegex(ValueError, key):
+                    self.check()
+                self.data["handoff_v2"][key] = original
+
     def test_video_and_waiver(self):
         with self.assertRaisesRegex(ValueError, "商品视频"):
             self.check(with_video=False)
