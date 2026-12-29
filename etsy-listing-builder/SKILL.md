@@ -9,7 +9,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 让买家从真实卖点找到商品，看懂它为什么值得买、如何选择、最终收到什么。中文沟通，店主说明放在复制区外，买家成稿默认英文，沿用店铺语言。**FuBlessings 默认写详细描述，精简流程不能缩短已确认正文。**
 
-先读[专业流程](../shared/etsy-professional-workflow.md)和[共享引导](../shared/preamble.md)。Hermes 遵守租户工作区和写入权限，当前宿主沿用已指定目录与可用交付方式。按[依赖协议](../shared/dependency-protocol.md)处理缺失基座，缺店铺或目录资料用用户材料并注明来源。线上事实走只读契约。若店铺已提供 [Etsy 品牌配置](../shared/etsy-brand-config.md) 或等价基座片段，先记录版本并只把适用的店铺层规则带入本次 Listing。
+先读[专业流程](../shared/etsy-professional-workflow.md)和[共享引导](../shared/preamble.md)。Hermes 遵守租户工作区和写入权限，当前宿主沿用已指定目录与可用交付方式。按[依赖协议](../shared/dependency-protocol.md)处理缺失基座，缺店铺或目录资料用用户材料并注明来源。线上事实走只读契约。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，并只把适用的店铺层规则带入本次 Listing。
 
 ## 1. 先确定本次改什么
 

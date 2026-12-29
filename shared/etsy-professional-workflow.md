@@ -1,6 +1,6 @@
 # Etsy 专业流程接入协议
 
-三个技能共用本协议管理商品事实、确认和交付。各技能负责本阶段做法。历史来源见[引入记录](etsy-skills-origin.json)。店铺级长期规则优先沉淀在 `BRAND.md` / `SHOP.md` / `BRAND_MARKETING.md`；若当前任务另有一份公开可共享的 [Etsy 品牌配置快照](etsy-brand-config.md)，可一并读取并记录其版本。
+三个技能共用本协议管理商品事实、确认和交付。各技能负责本阶段做法。历史来源见[引入记录](etsy-skills-origin.json)。店铺级长期规则优先沉淀在 `BRAND.md` / `SHOP.md` / `BRAND_MARKETING.md`；若当前任务另有一份公开可共享的 [Etsy 品牌配置快照](etsy-brand-config.md)，可一并读取并记录其版本。三个 Etsy skill 独立启动时，都先按 [本地 `shared/` 下的自动发现](etsy-brand-config.md#本地-shared-下的自动发现) 解析店铺配置来源；未知、冲突或不匹配时继续通用规则，不臆造店铺层约束。
 
 ## 任务范围与交接
 

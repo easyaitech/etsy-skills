@@ -19,6 +19,8 @@
 | 字段 | 用途 |
 | --- | --- |
 | `brand_profile` | 当前使用的店铺配置版本标识；仅用于追踪，不代表平台规则 |
+| `store_key` | 店铺稳定标识，如 `fublessings`；用于本地 shared 自动匹配 |
+| `store_names` / `store_aliases` | 已明确的品牌名、店铺名或别名；用于本地 shared 自动匹配 |
 | `brand_positioning` | 如 cross-cultural gifting / self-expression / home display |
 | `maker_status_rules` | 哪类商品可写 `Sun Lina calligraphy` / `studio handmade` / `procured item` / `mixed, verify by component` |
 | `cultural_evidence_rules` | 文化解释必须回到哪些可见细节，哪些只能算创意建议 |
@@ -38,3 +40,23 @@
 3. 社媒、官网、线下包装等其他渠道规则不得自动外推到 Etsy；若要复用，必须在配置里明确说明适用范围。
 4. 样稿、构图、V2 示例、风格批准 ≠ 最终 Etsy 交付批准。最终仍以实际文件验收为准。
 5. 配置缺失时，按通用 skill 规则继续，并把店铺级缺口如实标注；不要凭记忆补写。
+6. 私有店铺配置保留在本机 `shared/` 下，不入公共仓；公共仓只保留本契约与读取规则。
+
+## 本地 `shared/` 下的自动发现
+
+三个 Etsy skill 独立启动时，都按以下同一规则决定是否读取本地店铺配置：
+
+1. **先确认当前店铺身份已明确。** 允许的身份来源是当前任务已明确的品牌/店铺名、`BRAND.md` / `SHOP.md` 的已确认名称，或其他已明确且无冲突的本店识别信息。身份未知时，不自动套任何店铺配置。
+2. **显式提供且匹配的配置优先。** 若任务或上游交接已给出某个配置路径，只在它的 `store_key` / `store_names` / `store_aliases` 或文件名前缀与当前店铺身份匹配时使用；不匹配就视为冲突，不得硬套。
+3. **先定位真实技能根，再扫描其 `shared/`。** 当前 skill 入口若是符号链接，先解析到实际 skill 目录，再取其同级 `shared/`；不要只看入口侧目录。入口侧没有 `shared/` 时，仍以实际技能根的 `shared/` 为准。
+4. **否则才扫描本地 `shared/*-etsy-brand-config.md`。** 排除通用契约 `shared/etsy-brand-config.md` 本身；只在“当前店铺身份已明确，且恰好有一个匹配配置”时自动读取。
+5. **多匹配、无匹配、身份未知、身份冲突时都停止自动套用。** 继续按通用 skill 规则执行，并在交付或待办中标明“店铺级 Etsy 配置未加载”。
+6. **未知/其他店铺不可误套 FuBlessings。** 任何店铺专属配置都只在自身匹配时生效。
+
+可用下列最小格式承载本地匹配信息：
+
+```md
+- `store_key`: `fublessings`
+- `store_names`: `FuBlessings`, `Fublessings`
+- `store_aliases`: `fublessings etsy`
+```

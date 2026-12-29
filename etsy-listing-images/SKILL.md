@@ -18,7 +18,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 ## 1. 确认依据
 
-开始前读 [专业流程接入协议](../shared/etsy-professional-workflow.md) 和 [共享引导](../shared/preamble.md)。中文沟通。Hermes 遵守租户工作区、云空间与 Base 契约。当前宿主沿用用户指定目录与当前可用工具，不因缺 Hermes 命令重复询问位置。若店铺已提供 [Etsy 品牌配置](../shared/etsy-brand-config.md) 或等价基座片段，先记录版本并区分哪些是全店长期规则、哪些只是单 SKU 示例。
+开始前读 [专业流程接入协议](../shared/etsy-professional-workflow.md) 和 [共享引导](../shared/preamble.md)。中文沟通。Hermes 遵守租户工作区、云空间与 Base 契约。当前宿主沿用用户指定目录与当前可用工具，不因缺 Hermes 命令重复询问位置。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，并区分哪些是全店长期规则、哪些只是单 SKU 示例。
 
 - **定位**　有 `product-definition.md` 就读对应 Listing 的已确认版本，记录路径、市场、买家、购买理由、证据要求与边界。只在用户要求定位或需重选核心人群、购买理由时使用 [Etsy 产品定义](../etsy-product-definition/SKILL.md)。遇到已确认的商品变化，先按[事实与变更](../shared/etsy-professional-workflow.md#事实与变更)回写定义，再改相关图。
 - **店铺层边界**　读取已确认的 `brand_positioning`、`maker_status`、`included_items_verified`、`not_included_or_unverified`、`option_examples_verified` 与 `claim_boundary`。社媒、官网或其他渠道规则不得直接套用到 Etsy；某个婚礼卷轴、礼盒或包装示意只能在明确适用的 SKU 范围内复用。
