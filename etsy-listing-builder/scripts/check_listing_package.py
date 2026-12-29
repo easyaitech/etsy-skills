@@ -134,6 +134,74 @@ def check_tags(data):
     require(high >= 10, f"仅 {high} 个标签可证实搜索量超过 500，至少需要 10 个")
 
 
+def collect_copy_text(data):
+    parts = [data["title"], data["description"], data["category_hint"]]
+    for group in ("tags", "materials"):
+        parts.extend(data.get(group, []))
+    for variant in data.get("variations", []):
+        parts.append(variant["name"])
+        parts.extend(variant["options"])
+    for group in ("dimensions", "personalization"):
+        for item in data.get(group, []):
+            parts.append(item["label"])
+            parts.append(item["value"])
+    for image in data.get("images", []):
+        parts.append(image["alt"])
+    return "\n".join(parts).casefold()
+
+
+def check_v2_handoff(data):
+    profile = data.get("brand_profile")
+    handoff = data.get("handoff_v2")
+    if not profile and not handoff:
+        return
+    require(valid_text(profile), "brand_profile 缺失或无效")
+    require(isinstance(handoff, dict), "handoff_v2 缺失或格式错误")
+    for key in ("brand_positioning", "maker_status", "source_evidence"):
+        require(valid_text(handoff.get(key)), f"handoff_v2.{key} 缺失")
+    for key in ("cultural_evidence", "gift_relationships", "display_after_gifting",
+                "included_items_verified", "not_included_or_unverified", "option_examples_verified"):
+        values = handoff.get(key)
+        require(isinstance(values, list) and values and all(valid_text(v) for v in values),
+                f"handoff_v2.{key} 缺失或为空")
+    boundary = handoff.get("claim_boundary")
+    require(isinstance(boundary, dict), "handoff_v2.claim_boundary 缺失或格式错误")
+    notes = boundary.get("notes")
+    blocked = boundary.get("blocked_phrases")
+    require(isinstance(notes, list) and notes and all(valid_text(v) for v in notes),
+            "handoff_v2.claim_boundary.notes 缺失")
+    require(isinstance(blocked, list) and all(valid_text(v) for v in blocked),
+            "handoff_v2.claim_boundary.blocked_phrases 缺失或格式错误")
+    included = {item.casefold() for item in handoff["included_items_verified"]}
+    excluded = {item.casefold() for item in handoff["not_included_or_unverified"]}
+    require(not included & excluded, "同一项不能同时属于 included_items_verified 和 not_included_or_unverified")
+
+    copy_text = collect_copy_text(data)
+    for phrase in blocked:
+        require(phrase.casefold() not in copy_text, f"命中 claim_boundary 禁止短语：{phrase}")
+
+    maker_status = handoff["maker_status"]
+    maker_boundaries = {
+        "procured item": [
+            "handmade by sun lina",
+            "sun lina handcrafts",
+            "crafted in our workshop",
+            "studio made",
+            "made in our studio",
+            "handwritten by sun lina",
+        ],
+        "mixed, verify by component": [
+            "handmade by sun lina",
+            "sun lina handcrafts",
+            "crafted in our workshop",
+            "studio made",
+            "made in our studio",
+        ],
+    }
+    for phrase in maker_boundaries.get(maker_status, []):
+        require(phrase not in copy_text, f"maker_status={maker_status} 时不得出现：{phrase}")
+
+
 def check_file(path, expected, label):
     require(path is not None and path.is_file() and path.stat().st_size,
             f"{label} 缺失或为空")
@@ -197,6 +265,7 @@ def validate(path, review, *, final=None, video=None):
     page.close()
     data = json.loads(files.pop("listing-data.json"))
     check(data, page, {n: b for n, b in files.items() if n.startswith("images/")})
+    check_v2_handoff(data)
     if final is not None:
         check_final(data, final, video, files)
         print(path, "正式交付记录与文件一致。另核真实授权、来源、公开访问、播放和复制效果。")
