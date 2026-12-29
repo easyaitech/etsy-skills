@@ -2,6 +2,12 @@
 
 本项目使用 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [v1.1.10] - 2026-12-29
+
+- Etsy 三个上架技能补充 V2 交接字段：明确 `brand_positioning`、`maker_status`、`cultural_evidence`、`gift_relationships`、`display_after_gifting`、已核实包含物与 claim boundary，避免把采购件误写成自制或把其他 SKU 的包装/示例继承到当前 Listing。
+- 新增 `shared/etsy-brand-config.md`，把店铺级 Etsy 品牌/供货/展示边界与通用 skill 方法分层；共享流程与三个技能同步引用，样稿/示例批准不再等同最终 Etsy 定稿。
+- `check_listing_package.py` 与对应测试补充 V2 handoff 校验：支持店铺配置版本记录、禁止短语拦截、maker status 约束，以及已含/未含物冲突检查。
+
 ## [v1.1.9] - 2026-11-26
 
 - Instagram 开通图片能力后，店长可按素材顺序预览、排期或发布单图与轮播。

@@ -42,14 +42,30 @@ class HandoffTest(unittest.TestCase):
             materials=["Bamboo"], variations=[], dimensions=[], personalization=[],
             field_notes=dict(variations="Single", dimensions="Test", personalization="None"),
             images=[dict(file="images/01.jpg", alt="Bamboo brooch", status="通过",
-                         public_url="https://storage.googleapis.com/fublessings-etsy-listing-images/item/v1/01.jpg",
-                         sha256=digest(b"fixture image bytes"))],
+                          public_url="https://storage.googleapis.com/fublessings-etsy-listing-images/item/v1/01.jpg",
+                          sha256=digest(b"fixture image bytes"))],
             tags=tags, tag_market="US", tag_metric="monthly", final_tags_verified=True,
             tag_evidence={t: dict(market="US", metric="monthly", source="fixture", date="2026-01-01",
-                                  searches=501 if i < 10 else 50) for i, t in enumerate(tags)},
+                                   searches=501 if i < 10 else 50) for i, t in enumerate(tags)},
             status=dict(definition="通过", copy="通过", visual="通过", platform="通过", cleanup="不适用"),
             delivery_status="正式成品", pending=[], definition_sha256=digest(self.definition.read_bytes()),
-            video=dict(type="实拍", status="通过", sha256=digest(self.video.read_bytes())))
+            video=dict(type="实拍", status="通过", sha256=digest(self.video.read_bytes())),
+            brand_profile="fublessings-etsy-v2",
+            handoff_v2=dict(
+                brand_positioning="cross-cultural gifting",
+                maker_status="procured item",
+                source_evidence="Supplier listing and approved purchase sample",
+                cultural_evidence=["Butterfly brooch shape is visible in the final product photo"],
+                gift_relationships=["Gift from a friend or partner"],
+                display_after_gifting=["Wear on a coat or pin to a fabric bag"],
+                included_items_verified=["One brooch"],
+                not_included_or_unverified=["Gift envelope"],
+                option_examples_verified=["Single brooch only"],
+                claim_boundary=dict(
+                    notes=["Do not claim studio-made or Sun Lina handmade origin"],
+                    blocked_phrases=["gift envelope included"],
+                ),
+            ))
         fields = {"title-copy": self.data["title"], "description-copy": description, "category-copy": "Jewelry",
                   "tags-copy": ", ".join(tags), "material-0": "Bamboo", "alt-01": "Bamboo brooch"}
         page = '<img src="images/01.jpg" alt="Bamboo brooch">' + "".join(
@@ -130,6 +146,37 @@ class HandoffTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.check()
                 obj[key] = old
+
+    def test_v2_handoff_boundaries(self):
+        self.check()
+        page = self.package / "listing.html"
+        base_description = "One brooch."
+
+        self.data["description"] = "One brooch. Handmade by Sun Lina."
+        page.write_text(page.read_text().replace(base_description, self.data["description"]), encoding="utf-8")
+        self.review["sha256"] = digest(self.data["description"].encode())
+        self.review["details"]["quantity"] = self.data["description"]
+        self.review["questions"] = {k: self.data["description"] for k in QUESTIONS}
+        with self.assertRaisesRegex(ValueError, "maker_status"):
+            self.check()
+        page.write_text(page.read_text().replace(self.data["description"], base_description), encoding="utf-8")
+
+        self.data["description"] = "One brooch. gift envelope included."
+        page.write_text(page.read_text().replace(base_description, self.data["description"]), encoding="utf-8")
+        self.review["sha256"] = digest(self.data["description"].encode())
+        self.review["details"]["quantity"] = self.data["description"]
+        self.review["questions"] = {k: self.data["description"] for k in QUESTIONS}
+        with self.assertRaisesRegex(ValueError, "claim_boundary"):
+            self.check()
+        page.write_text(page.read_text().replace(self.data["description"], base_description), encoding="utf-8")
+
+        self.data["description"] = "One brooch."
+        self.review["sha256"] = digest(self.data["description"].encode())
+        self.review["details"]["quantity"] = self.data["description"]
+        self.review["questions"] = {k: self.data["description"] for k in QUESTIONS}
+        self.data["handoff_v2"]["included_items_verified"] = ["One brooch", "Gift envelope"]
+        with self.assertRaisesRegex(ValueError, "included_items_verified"):
+            self.check()
 
     def test_video_and_waiver(self):
         with self.assertRaisesRegex(ValueError, "商品视频"):

@@ -1,6 +1,6 @@
 # HTML 交付与一致性检查
 
-以当前 `listing-data.json` 生成同版 `listing.html` 和 ZIP。修改前保留可恢复版本及用户另改内容。记录商品、店铺、定义路径与版本、市场、语言、币种、事实来源、最新纠正、关键词依据、字段与变体映射、图片和真实待办。分开记录文案、图片确认、平台适用和清理状态。确认后清掉失效待办，只标一个当前版本。
+以当前 `listing-data.json` 生成同版 `listing.html` 和 ZIP。修改前保留可恢复版本及用户另改内容。记录商品、店铺、定义路径与版本、市场、语言、币种、事实来源、最新纠正、关键词依据、字段与变体映射、图片和真实待办。若本次启用店铺层 Etsy 配置，额外记录 `brand_profile` 及 `handoff_v2`。分开记录文案、图片确认、平台适用和清理状态。确认后清掉失效待办，只标一个当前版本。
 
 ## 页面与复制
 
@@ -20,6 +20,7 @@
 | `variations` | 对象列表，`name` 对应 `variant-0`，`options` 字符串列表对应 `option-0-0` 等。若有 `color_options`，与一个变体的选项及顺序一致。 |
 | `dimensions`、`personalization` | 各为含 `label` 和 `value` 的对象列表。按测量对象和单位、问题标题、适用说明或选项逐项列出，复制 `value`，id 为 `dimensions-0`、`personalization-0` 等。尺寸数值可单独复制。 |
 | `images` | 按图序每项含 `file`（如 `images/01-ring.jpg`）、实际文件 `sha256` 和英文 `alt`。对应 `img` 的 src、alt 和顺序须相同。显示缩略图、文件名、可见 ALT、字符数与 `alt-01` 起的复制字段。 |
+| `brand_profile`、`handoff_v2` | 不放入复制区；用于记录本次采用的店铺配置版本，以及 `brand_positioning` / `maker_status` / `included_items_verified` / `claim_boundary` 等 V2 交接字段。 |
 
 材料、变体、尺寸、个性化四组确不适用时用空列表，在 `field_notes` 同名键写依据。未知不能当不适用。换图同步引用、摘要和 ALT，排除旧版与未选图。审阅包内每张图也适用。
 
@@ -57,6 +58,7 @@ FuBlessings 在标题复制区外显示字符数和利用率（如 133/140，95%
 | 定义与待办 | 记录定义路径和版本。`definition_sha256` 取本轮实际采用、已确认的 Markdown 文件字节摘要。验收时另取当前最新定义比对。仅有已确认事实稿的独立接入可沿用该文件。影响本次交付的 `pending` 须为空列表，非阻断备注单列。 |
 | 验收 | `status` 对象的 `definition`、`visual`、`platform`、`copy` 逐项为「通过」。`cleanup` 为「通过」或全部无需清理时的「不适用」。每张图从实际验收清单带入 `sha256`、`status`（通过）及已匿名打开核过的 `public_url`。 |
 | 最终标签 | `tag_market` 和 `tag_metric` 指明目标市场与可比指标口径。`tag_evidence` 用最终 13 个完整原词作键，每项写 `market`、`metric`、`source`、`date`（YYYY-MM-DD）、`searches`（原值）。已按[店主要求](listing-rules.md#tags)核实才写 `final_tags_verified: true`。整数和明确区间按保守下界验算，如 500+ 不计入超过 500。未知值不放行。 |
+| V2 交接字段（适用时） | `brand_profile` 标明当前店铺配置版本；`handoff_v2` 至少含 `brand_positioning`、`maker_status`、`source_evidence`、`cultural_evidence`、`gift_relationships`、`display_after_gifting`、`included_items_verified`、`not_included_or_unverified`、`option_examples_verified` 与 `claim_boundary`。若 `claim_boundary` 提供禁用短语，最终可复制文案与 ALT 中不得出现。 |
 | 视频 | `video` 对象的 `type` 为「实拍」或「照片轮播」，记录 `status`（通过）与成片 `sha256`。单独交付用 `--video`。包内视频另记 `file`（根层文件名，如 `listing.mp4`），可省略 `--video`。两处都交时摘要必须相同。轮播另记 `reason`，说明店主确认无实拍录像的依据。店主明确不用视频时改用「免交」并记录 `reason`，两条命令均省略 `--video` 及其参数。 |
 
 所有适用项核实后在本次候选包写「正式成品」，分别验证目录和实际 ZIP。失败退回草稿，修正受影响项再打包。两次通过且解包实测无误，才按正式成品交付。脚本只核本地文件和记录，不联网、不代替确认、匿名看图、视频播放及复制实测。
