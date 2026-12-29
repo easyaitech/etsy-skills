@@ -1,5 +1,6 @@
 ---
 name: fublessings-social-video
+layer: application
 description: 为 FuBlessings 策划、制作或复核 Instagram Reels、Pinterest 多图轮播和双平台购买引导版本，撰写 Pinterest 标题、描述、标签、看板建议和 Etsy 购买引导。仅做内容与审稿，不触发发布。
 ---
 
