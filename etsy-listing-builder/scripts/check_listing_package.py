@@ -56,6 +56,9 @@ def check(data, page, assets):
                 f"{key} 的可复制内容或按钮不匹配")
 
     field("title-copy", data["title"], 140)
+    for symbol in ("%", "&", ":"):
+        require(data["title"].count(symbol) <= 1,
+                f"标题中符号 {symbol} 超过 1 次（Etsy 后台硬限制），请改用 and / or 或删减")
     length = len(data["title"])
     print(f"标题 {length}/140（{length / 140:.1%}），目标 130–140 字符")
     if length < 100:
@@ -69,6 +72,7 @@ def check(data, page, assets):
     tags = data["tags"]
     require(len(tags) == 13 and all(valid_text(t, 20) for t in tags)
             and len({t.casefold() for t in tags}) == 13, "检查标签数量、长度和重复")
+    require(all("," not in t for t in tags), "标签不能包含半角逗号")
     field("tags-copy", ", ".join(tags))
     for group in ("materials", "variations", "dimensions", "personalization"):
         items = data[group]
@@ -128,6 +132,8 @@ def check_tags(data):
         require(valid_text(row.get("date")), f"{tag} 缺少观察日期")
         observed = date.fromisoformat(row["date"])
         require(observed <= date.today(), f"{tag} 观察日期在未来")
+        if (date.today() - observed).days >= 30:
+            print(f"提示：{tag} 搜索量观察日期 {row['date']} 已满 30 天，建议确认是否需刷新")
         count = search_floor(row.get("searches"))
         require(count >= 50, f"{tag} 搜索量不能证实达到 50")
         high += count > 500
@@ -150,10 +156,11 @@ def collect_copy_text(data):
     return "\n".join(parts).casefold()
 
 
-def check_v2_handoff(data):
+def check_v2_handoff(data, *, required=False):
     profile = data.get("brand_profile")
     handoff = data.get("handoff_v2")
     if not profile and not handoff:
+        require(not required, "正式成品须提供 brand_profile 与 handoff_v2 交接记录")
         return
     require(valid_text(profile), "brand_profile 缺失或无效")
     require(isinstance(handoff, dict), "handoff_v2 缺失或格式错误")
@@ -188,18 +195,32 @@ def check_v2_handoff(data):
     maker_boundaries = {
         "procured item": [
             "handmade by sun lina",
+            "handcrafted by sun lina",
+            "hand-made by sun lina",
+            "hand-crafted by sun lina",
+            "made by sun lina",
             "sun lina handcrafts",
             "crafted in our workshop",
+            "handcrafted in our workshop",
+            "hand-crafted in our workshop",
             "studio made",
             "made in our studio",
+            "made in our workshop",
             "handwritten by sun lina",
         ],
         "mixed, verify by component": [
             "handmade by sun lina",
+            "handcrafted by sun lina",
+            "hand-made by sun lina",
+            "hand-crafted by sun lina",
+            "made by sun lina",
             "sun lina handcrafts",
             "crafted in our workshop",
+            "handcrafted in our workshop",
+            "hand-crafted in our workshop",
             "studio made",
             "made in our studio",
+            "made in our workshop",
         ],
     }
     for phrase in maker_boundaries.get(maker_status, []):
@@ -230,9 +251,16 @@ def check_final(data, definition, video, files):
     for image in data["images"]:
         url = image.get("public_url")
         require(image.get("status") == "通过", f"{image['file']} 尚未验收确认")
-        require(valid_text(url) and re.fullmatch(
-            r"https://storage\.googleapis\.com/fublessings-etsy-listing-images/[^/\s?#]+/[^/\s?#]+/[^/\s?#]+",
-            url) and url not in links, f"{image['file']} 缺少独立的本店公开链接")
+        require(
+            valid_text(url)
+            and re.fullmatch(
+                r"https://storage\.googleapis\.com/fublessings-etsy-listing-images/(?:[^/\s?#]+/){2,3}[^/\s?#]+",
+                url,
+            )
+            and "/../" not in url and not url.endswith("/..")
+            and url not in links,
+            f"{image['file']} 缺少独立的本店公开链接",
+        )
         links.add(url)
     clip = data.get("video")
     require(isinstance(clip, dict), "请提供视频验收记录或店主免交依据")
@@ -269,7 +297,7 @@ def validate(path, review, *, final=None, video=None):
     page.close()
     data = json.loads(files.pop("listing-data.json"))
     check(data, page, {n: b for n, b in files.items() if n.startswith("images/")})
-    check_v2_handoff(data)
+    check_v2_handoff(data, required=(final is not None))
     if final is not None:
         check_final(data, final, video, files)
         print(path, "正式交付记录与文件一致。另核真实授权、来源、公开访问、播放和复制效果。")

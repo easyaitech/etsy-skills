@@ -9,7 +9,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 让店主能决定**卖哪一款、主要卖给谁、为什么选它、拿什么证明**。中文讨论，面向买家的示例用目标市场语言，默认英文。已有明确方案只需[修图](../etsy-listing-images/SKILL.md)或[改文案](../etsy-listing-builder/SKILL.md)时直接进入相应技能。
 
-先读[专业流程](../shared/etsy-professional-workflow.md)与[共享引导](../shared/preamble.md)。Hermes 沿用租户工作区和写入权限，当前宿主沿用用户指定目录和实际交付能力。按[依赖协议](../shared/dependency-protocol.md)跳过无关基座。缺店铺、目录或素材池时用已有资料并注明来源，线上 Listing 仍走只读契约。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，不自造店铺层约束。
+先读[专业流程](../shared/etsy-professional-workflow.md)。仅在 Hermes / `ecommerce-stack` 宿主下再读[共享引导](../shared/preamble.md)与[依赖协议](../shared/dependency-protocol.md)；独立 Orca 本机直接沿用当前宿主目录与本地工具，无需读取 Hermes 专属协议。缺店铺、目录或素材池时用已有资料并注明来源，线上 Listing 仍走只读契约。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，不自造店铺层约束。
 
 ## 1. 先查资料，只问影响决定的缺口
 
