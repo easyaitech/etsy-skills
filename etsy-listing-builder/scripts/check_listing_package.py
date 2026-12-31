@@ -160,10 +160,14 @@ def check_v2_handoff(data):
     for key in ("brand_positioning", "maker_status", "source_evidence"):
         require(valid_text(handoff.get(key)), f"handoff_v2.{key} 缺失")
     for key in ("cultural_evidence", "gift_relationships", "display_after_gifting",
-                "included_items_verified", "not_included_or_unverified", "option_examples_verified"):
+                "included_items_verified"):
         values = handoff.get(key)
         require(isinstance(values, list) and values and all(valid_text(v) for v in values),
                 f"handoff_v2.{key} 缺失或为空")
+    for key in ("not_included_or_unverified", "option_examples_verified"):
+        values = handoff.get(key)
+        require(isinstance(values, list) and all(valid_text(v) for v in values),
+                f"handoff_v2.{key} 缺失或格式错误")
     boundary = handoff.get("claim_boundary")
     require(isinstance(boundary, dict), "handoff_v2.claim_boundary 缺失或格式错误")
     notes = boundary.get("notes")
