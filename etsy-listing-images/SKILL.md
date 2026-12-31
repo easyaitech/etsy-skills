@@ -18,7 +18,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 ## 1. 确认依据
 
-开始前读 [专业流程接入协议](../shared/etsy-professional-workflow.md) 和 [共享引导](../shared/preamble.md)。中文沟通。Hermes 遵守租户工作区、云空间与 Base 契约。当前宿主沿用用户指定目录与当前可用工具，不因缺 Hermes 命令重复询问位置。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，并区分哪些是全店长期规则、哪些只是单 SKU 示例。
+开始前读 [专业流程接入协议](../shared/etsy-professional-workflow.md)。仅在 Hermes / `ecommerce-stack` 宿主下再读 [共享引导](../shared/preamble.md) 与 [依赖降级协议](../shared/dependency-protocol.md)；独立 Orca 本机直接沿用当前宿主目录与本地工具，无需读取 Hermes 专属协议。中文沟通。开始前**强制**按[本地 `shared/` 下的自动发现](../shared/etsy-brand-config.md#本地-shared-下的自动发现)解析店铺配置来源：显式提供且匹配的配置优先，否则只在当前店铺身份已明确且恰好有一个匹配配置时自动读取；未知、冲突或不匹配时按通用规则继续，并区分哪些是全店长期规则、哪些只是单 SKU 示例。
 
 - **定位**　有 `product-definition.md` 就读对应 Listing 的已确认版本，记录路径、市场、买家、购买理由、证据要求与边界。只在用户要求定位或需重选核心人群、购买理由时使用 [Etsy 产品定义](../etsy-product-definition/SKILL.md)。遇到已确认的商品变化，先按[事实与变更](../shared/etsy-professional-workflow.md#事实与变更)回写定义，再改相关图。
 - **店铺层边界**　读取已确认的 `brand_positioning`、`maker_status`、`included_items_verified`、`not_included_or_unverified`、`option_examples_verified` 与 `claim_boundary`。社媒、官网或其他渠道规则不得直接套用到 Etsy；某个婚礼卷轴、礼盒或包装示意只能在明确适用的 SKU 范围内复用。
@@ -27,7 +27,7 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 - **寓意**　记录可见细节及解读依据。区分有出处的文化背景、已确认的设计灵感和建议的赠礼表达。核实传统说法及其与本款的联系，不能凭款名、颜色或道具编典故、认定图案或承诺功效。依据不足时保留图位，给出具体待核问题或待确认的解读，继续其余工作。
 - **场景**　地域影响画面才确认市场，不从对话语言或商品题材推断。多市场只有在使用环境确有差异时才分版。不熟悉的生活环境先看当地真实参考。
 
-按 [依赖降级协议](../shared/dependency-protocol.md) 跳过无关依赖。缺店铺或目录资料时用用户材料并注明缺口。关键原图不可用只暂停依赖它的生成。正式入库另核租户、目录、工具和授权，缺项只阻断入库。仅补问会改变真实性、方向或执行条件且现有资料无法解答的问题。
+Hermes 宿主下按 [依赖降级协议](../shared/dependency-protocol.md) 跳过无关依赖。缺店铺或目录资料时用用户材料并注明缺口。关键原图不可用只暂停依赖它的生成。正式入库另核租户、目录、工具和授权，缺项只阻断入库。仅补问会改变真实性、方向或执行条件且现有资料无法解答的问题。
 
 ## 2. 策划与确认
 
@@ -100,8 +100,8 @@ depends-on: [shop-foundation, listing-catalog, assets-library]
 
 FuBlessings 店主已于 2026-12-10 确认，验收通过、完成适用确认及清理复检的最终图片必须上传到本店公开图库，交付时无需再问。其他店铺不使用此授权。草稿、未通过、未核实的图不上传。原图和内部来源记录保留在本地，定稿后按下方私有归档规则备份，不把原素材当作公开成品上传。把商品发布到 Etsy 仍须另有授权。
 
-- 图库是 Google Cloud Storage 桶 `fublessings-etsy-listing-images`。上传前按店主本机记录（如 `~/.config/etsy-skills/gallery-account.txt`）核对项目和当前账号，无法核实则暂停上传。谁有链接都能看图。不要新建第二个公开桶，不要改成私有，不要给外人写入权限，也不要给单张图再设访问权限。
-- 路径用 `{商品目录名}/{图库版本}/{文件名}`。文件名保持图库顺序。同一路径已有文件时不要静默覆盖；新版本用新的版本目录。
+- 图库是 Google Cloud Storage 桶 `fublessings-etsy-listing-images`。上传前按本地店铺配置（FuBlessings 见 `shared/fublessings-etsy-brand-config.md`）及当前 gcloud 授权账号核对项目与最小权限，不依赖已废弃的旧记录路径，无法核实则暂停上传。谁有链接都能看图。不要新建第二个公开桶，不要改成私有，不要给外人写入权限，也不要给单张图再设访问权限。
+- 路径用 `{商品目录名}/{图库版本}/{文件名}`；已启用分桶归档的商品（如 FuBlessings）沿用 `<商品编号>_<ListingID>/final/<版本>/<文件名>`。文件名保持图库顺序。同一路径已有文件时不要静默覆盖；新版本用新的版本目录。
 - 用 `gcloud storage cp` 上传，并按文件类型设置 Content-Type，`.jpg` / `.jpeg` 为 `image/jpeg`，`.png` 为 `image/png`，`.webp` 为 `image/webp`。
 - 公开链接形如 `https://storage.googleapis.com/fublessings-etsy-listing-images/{路径}`。上传后不用登录实际打开，确认能看到这张图，且就是该文件。
 - 只有链接能打开时才说已上传，并在交接清单写上每张图的公开链接。登录过期、命令不存在或上传失败时，保留本地文件，说明哪张没放上去。不要把本机路径说成已经公开。

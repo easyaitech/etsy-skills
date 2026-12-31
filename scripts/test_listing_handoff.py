@@ -85,13 +85,62 @@ class HandoffTest(unittest.TestCase):
             validate(path, self.review, final=self.definition if final else None,
                      video=self.video if final and with_video else None)
 
-    def test_title_limits(self):
+    def set_title(self, title):
         page = self.package / "listing.html"
+        page.write_text(page.read_text().replace(self.data["title"], title))
+        self.data["title"] = title
+
+    def test_title_symbol_limits(self):
+        title = self.data["title"]
+        self.set_title(title + " % & :")
+        self.check()
+        for symbol in "%&:":
+            with self.subTest(symbol=symbol):
+                self.set_title(title + symbol * 2)
+                with self.assertRaisesRegex(ValueError, f"符号 {symbol} 超过 1 次"):
+                    self.check()
+
+    def test_tag_rejects_comma(self):
+        self.data["tags"][0] = "sample,0"
+        self.data["tag_evidence"]["sample,0"] = self.data["tag_evidence"].pop("sample 0")
+        page = self.package / "listing.html"
+        page.write_text(page.read_text().replace("sample 0", "sample,0"))
+        with self.assertRaisesRegex(ValueError, "半角逗号"):
+            self.check()
+
+    def test_final_gallery_paths(self):
+        bucket = "https://storage.googleapis.com/fublessings-etsy-listing-images/"
+        for path in ("item/v1/01.jpg", "item/final/v1/01.jpg"):
+            with self.subTest(path=path):
+                self.data["images"][0]["public_url"] = bucket + path
+                self.check()
+        for path in ("item/01.jpg", "item/final/v1/sub/01.jpg", "item/../01.jpg", "item/final/v1/.."):
+            with self.subTest(path=path):
+                self.data["images"][0]["public_url"] = bucket + path
+                with self.assertRaisesRegex(ValueError, "本店公开链接"):
+                    self.check()
+
+    def test_missing_v2_handoff_in_final_and_draft(self):
+        del self.data["brand_profile"], self.data["handoff_v2"]
+        with self.assertRaisesRegex(ValueError, "brand_profile 与 handoff_v2"):
+            self.check()
+        self.data["delivery_status"] = "草稿"
+        self.check(final=False)
+
+    def test_procured_item_maker_claims(self):
+        title = self.data["title"][:105]
+        for claim in ("handcrafted by Sun Lina", "hand-made by Sun Lina", "hand-crafted by Sun Lina",
+                      "made by Sun Lina", "handcrafted in our workshop", "hand-crafted in our workshop",
+                      "made in our workshop"):
+            with self.subTest(claim=claim):
+                self.set_title(title + " " + claim)
+                with self.assertRaisesRegex(ValueError, "maker_status=procured item"):
+                    self.check()
+
+    def test_title_limits(self):
         for size in (74, 99, 100, 119, 120, 129, 130, 140, 141):
             with self.subTest(size=size):
-                title = "x" * size
-                page.write_text(page.read_text().replace(self.data["title"], title))
-                self.data["title"] = title
+                self.set_title("x" * size)
                 self.data["delivery_status"] = "正式成品"
                 self.data.pop("title_exception_reason", None)
                 if size > 140:

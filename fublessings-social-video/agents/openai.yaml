@@ -1,4 +1,4 @@
 interface:
   display_name: "FuBlessings 社媒视频与轮播"
-  short_description: "双平台共享手作视频与轮播素材，优化 Pinterest 搜索文案和购买引导"
-  default_prompt: "用 $fublessings-social-video 根据实拍策划双平台共用的视频或轮播，并给出 Pinterest 标题、描述和标签。"
+  short_description: "创作 Pinterest 轮播与双平台视频，优化搜索文案并按授权交接飞书素材和队列"
+  default_prompt: "用 $fublessings-social-video 按精品日更或专项要求策划 Instagram Reel 与 Pinterest 实拍画报，产出搜索文案与逐图 ALT，经独立审片后按授权交接飞书。"

@@ -6,7 +6,7 @@
 
 | 字段 | 约束与性质 | 来源 |
 |---|---|---|
-| Listing标题 | 最多140字符；少于15词是建议 | [上架字段](https://help.etsy.com/hc/en-us/articles/115015628707-How-to-Create-a-Listing) |
+| Listing标题 | 最多140字符；少于15词是建议；标题中 `%`、`&`、`:` 每个符号最多出现 1 次（超限后台报错），多余 `&` 优先用 `and` / `or` 替代 | [上架字段](https://help.etsy.com/hc/en-us/articles/115015628707-How-to-Create-a-Listing) |
 | Tags | 最多13项，每项最多20字符；官方建议用满相关标签 | [标签](https://help.etsy.com/hc/en-us/articles/360000336307-How-to-Use-Tags-to-Get-Found-in-Search) |
 | ALT | 官方指导简洁描述，至多250字符；不采用旧项目125字符默认 | [ALT](https://help.etsy.com/hc/en-us/articles/4406604492823-How-to-Add-a-Text-Alternative-to-Your-Listing-Images) |
 | 新版个性化问题 | `question_text`为1–45字符；适用问题类型的`instructions`最多120字符，dropdown不填说明 | [个性化迁移](https://developer.etsy.com/documentation/tutorials/personalization-migration/) |
@@ -18,6 +18,7 @@
 - 有权限时优先 Etsy Marketplace Insights，第三方数据标估算。公开搜索、Google Trends 和 Pinterest 可核对表达、供给或趋势，不能当站内搜索量。不同口径不混排，不用未知竞争量算机会分。
 - 使用 eRank 时先查同市场已有导出。CSV 按原始观察日存入 `<数据目录>/<国家代码>/<YYYY-MM-DD>/`。在技能目录运行 `python3 scripts/erank_cache.py --root "$data_dir" --market US "gift for her"`。FuBlessings 美国词库可沿用已配置的 `~/.local/share/etsy-keywords`。fresh 仅表示观察距今不足 30 天。过期值供发现候选，区间、缺失、同日冲突保留原状。
 - 个人查询服务已配置且获准查词时可运行 `python3 scripts/erank_lookup.py --market USA "gift for her"`。只引用 done 的实际行和 observedAt。queued/running 仍在等待，failed 保留已有证据。两条命令的市场代码按各自工具填写。
+- 若本机尚未配置 `~/.local/share/etsy-keywords` 或 `ERANK_PERSONAL_TOKEN`，不要在缺失路径下建空缓存，应标明词库缺口并向店主核对现行词库位置。
 
 ### 搜索意图覆盖检查
 
@@ -44,7 +45,7 @@
 3. 每款内部至少写三个实质不同的候选，分别尝试品类、特征、设计故事等切入点。对比自然度、搜索证据、意图及同店辨识度，只交最优稿。朗读英文，消除关键词串、悬空修饰和重复名词。前 40–60 字符配合首图说清品类和关键差异，避免把选配写成标配。此范围只作浏览自检，不承诺排名。
 4. 交付前逐项复核：英文通顺、核心词有据、同义词择优、意图匹配、开头清楚、真实差异、图文一致且无堆词、长度合理。证据或主图缺失要明确标注，不能报已验证。准确性与自然度优先于长度。全店只读评审按在售页翻页去重、核对总数，给出保留、小改或优先改及理由，不因偏短单独判差，不自动改线上或重打包。
 
-FuBlessings 新写或重写英文标题以 **130–140 字符**为目标，含空格和标点。店铺的长标题偏好优先于少于 15 词的建议。准确品类开头，前置关键差异。依次核对材质、工艺、造型、文化寓意、风格、用途、影响适配的尺寸、佩戴场景、收礼人和赠送时机。选取有事实依据、能帮助搜索或选择的词自然成句。删掉重复短语、空泛赞美、非关键尺寸、陌生品牌和促销信息。不得虚构、堆词或用空格凑长度，也不得把其他 SKU 已核实的包装、信袋或婚礼示例继承到当前标题。
+FuBlessings 新写或重写英文标题以 **130–140 字符**为目标，含空格和标点。**符号硬限制：`%`、`&`、`:` 每个符号在标题中最多出现 1 次（超限 Etsy 后台直接报错），写标题时多余的 `&` 优先用 `and` / `or` 替代，`check_listing_package.py` 会自动拦截。**店铺的长标题偏好优先于少于 15 词的建议。准确品类开头，前置关键差异。依次核对材质、工艺、造型、文化寓意、风格、用途、影响适配的尺寸、佩戴场景、收礼人和赠送时机。选取有事实依据、能帮助搜索或选择的词自然成句。删掉重复短语、空泛赞美、非关键尺寸、陌生品牌和促销信息。不得虚构、堆词或用空格凑长度，也不得把其他 SKU 已核实的包装、信袋或婚礼示例继承到当前标题。
 
 | 字符数 | 复核与交付 |
 |---|---|
